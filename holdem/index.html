@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>德州扑克训练器</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+  if (window.Telegram && Telegram.WebApp) {
+    Telegram.WebApp.ready();
+    Telegram.WebApp.expand();
+  }
+</script>
+<style>
+  :root {
+    --wood: #3a2418;
+    --wood-deep: #24150f;
+    --brass: #e6c98a;
+    --brass-deep: #8c6a32;
+    --ivory: #fbf6ee;
+    --ink: #1c1915;
+    --red: #c3352b;
+    --good: #1f8a4c;
+    --bad: #a52822;
+    --felt-lite: #1f8a58;
+    --felt: #0e4a32;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    color: var(--ivory);
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+    background:
+      radial-gradient(ellipse at 50% 0%, #5a3a28 0%, transparent 46%),
+      linear-gradient(180deg, #2a1810, #140c09);
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  kbd {
+    font-family: inherit;
+    font-size: 11px;
+    opacity: 0.72;
+    border: 1px solid rgba(255,255,255,.28);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 0 4px;
+  }
+
+  .table {
+    width: min(1180px, calc(100% - 20px));
+    margin: 18px auto 28px;
+    padding: 16px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.05), transparent 28%),
+      var(--wood);
+    border-radius: 28px;
+    box-shadow: 0 24px 50px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.12);
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-end;
+    padding: 4px 8px 12px;
+  }
+  .eyebrow {
+    margin: 0 0 2px;
+    letter-spacing: 0.18em;
+    font-size: 11px;
+    color: var(--brass);
+  }
+  h1 {
+    margin: 0;
+    font-family: "Iowan Old Style", Palatino, "Songti SC", "STSong", serif;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--brass);
+  }
+  .rules {
+    margin: 4px 0 0;
+    color: rgba(251,246,238,.78);
+    font-size: 13px;
+  }
+  .back {
+    display: inline-block;
+    margin: 0 0 8px;
+    color: var(--brass);
+    text-decoration: none;
+    font-size: 13px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, .85fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .side {
+    background: rgba(0,0,0,.22);
+    border-radius: 18px;
+    padding: 12px;
+    min-height: 100%;
+  }
+  .side h2 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: var(--brass);
+    font-weight: 650;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(64px, 1fr));
+    gap: 6px;
+  }
+  .stats div {
+    background: rgba(0,0,0,.28);
+    border-radius: 10px;
+    padding: 6px 8px 5px;
+    text-align: center;
+  }
+  .stats b {
+    display: block;
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ivory);
+  }
+  .stats span { font-size: 11px; color: rgba(251,246,238,.62); }
+  .step-card {
+    background: rgba(8, 28, 20, .42);
+    border-radius: 12px;
+    padding: 8px 10px;
+    margin: 8px 0 0;
+    text-align: left;
+  }
+  .step-card.bad { box-shadow: inset 0 0 0 1px rgba(255,176,168,.55); }
+  .step-card.ok { box-shadow: inset 0 0 0 1px rgba(183,240,203,.35); }
+  .step-card b { display: block; margin-bottom: 4px; }
+  .step-card p { margin: 0 0 6px; font-size: 14px; line-height: 1.5; }
+  .step-card p:last-child { margin: 0; }
+  .muted { color: rgba(251,246,238,.7); }
+
+  .felt {
+    background:
+      radial-gradient(ellipse at 50% 30%, var(--felt-lite), var(--felt) 72%);
+    border-radius: 18px;
+    padding: 16px 14px 12px;
+    box-shadow: inset 0 0 0 8px rgba(0,0,0,.18), inset 0 0 70px rgba(0,0,0,.28);
+  }
+  .spot { text-align: center; }
+  .spot p {
+    margin: 0 0 8px;
+    letter-spacing: 0.22em;
+    font-size: 12px;
+    color: rgba(255,255,255,.72);
+  }
+  .cards { display: flex; justify-content: center; gap: 8px; min-height: 108px; flex-wrap: wrap; }
+  .board { margin: 12px 0; }
+  .player { margin-top: 8px; }
+  .bank {
+    margin: 10px 0 0;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: rgba(255,255,255,.86);
+  }
+  .bets {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .bets span {
+    background: rgba(0,0,0,.22);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card {
+    width: 74px;
+    height: 104px;
+    border-radius: 10px;
+    position: relative;
+    box-shadow: 0 10px 18px rgba(0,0,0,.28);
+    animation: deal .28s ease both;
+  }
+  .card.face {
+    background: linear-gradient(180deg, #fffdf8, #f3eadc);
+    color: #1b1b1b;
+  }
+  .card.face.red { color: var(--red); }
+  .card.face::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 1px solid rgba(0,0,0,.1);
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  .card.back {
+    background:
+      radial-gradient(circle at 30% 25%, rgba(255,255,255,.22), transparent 42%),
+      repeating-linear-gradient(45deg, #1e4d86 0 8px, #173f70 8px 16px);
+    border: 6px solid #f3eadc;
+  }
+  .card:nth-child(2) { animation-delay: .05s; }
+  .card:nth-child(3) { animation-delay: .1s; }
+  .card:nth-child(4) { animation-delay: .15s; }
+  .card:nth-child(5) { animation-delay: .2s; }
+  .corner {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    font-weight: 700;
+  }
+  .corner b { font-size: 16px; font-family: "Iowan Old Style", Palatino, serif; }
+  .corner b.u { box-shadow: inset 0 -2px 0 currentColor; }
+  .corner i { font-style: normal; font-size: 13px; }
+  .tl { top: 6px; left: 7px; }
+  .br { right: 7px; bottom: 6px; transform: rotate(180deg); }
+  .pip {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 34px;
+  }
+
+  .result { min-height: 72px; margin-top: 12px; }
+  .placeholder { margin: 0; text-align: center; color: rgba(255,255,255,.8); font-size: 14px; padding-top: 8px; }
+
+  .rail {
+    margin-top: 12px;
+    background: rgba(0,0,0,.22);
+    border-radius: 16px;
+    padding: 12px;
+  }
+  .rail.locked { pointer-events: none; }
+  .step {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: var(--brass);
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .chip {
+    min-height: 84px;
+    border-radius: 18px;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 18px;
+    font-weight: 650;
+    color: #1b140d;
+    box-shadow: inset 0 0 0 5px rgba(0,0,0,.12), 0 8px 14px rgba(0,0,0,.25);
+  }
+  .chip kbd { color: inherit; border-color: rgba(0,0,0,.25); }
+  .chip.check { background: radial-gradient(circle at 35% 30%, #f7fbff, #c5d8ee 46%, #8eafd2); }
+  .chip.raise { background: radial-gradient(circle at 35% 30%, #fff8e8, #f0d48a 46%, #d7ae4a); }
+  .chip.fold { background: radial-gradient(circle at 35% 30%, #fff5f4, #f0b2ac 46%, #d36b63); }
+  .chip:disabled { opacity: .38; cursor: default; filter: saturate(.3); }
+
+  .footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 12px;
+    padding: 0 4px;
+  }
+  #next {
+    border: 0;
+    background: var(--brass);
+    color: var(--wood-deep);
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-weight: 650;
+  }
+  #next:disabled { opacity: .45; cursor: default; }
+  .tools { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .tools button {
+    border: 1px solid rgba(230,201,138,.35);
+    background: rgba(0,0,0,.2);
+    color: var(--brass);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 13px;
+  }
+  .trips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--brass);
+  }
+  .hidden { display: none !important; }
+
+  dialog {
+    border: 0;
+    padding: 0;
+    width: min(960px, calc(100% - 24px));
+    max-height: min(86vh, 820px);
+    border-radius: 16px;
+    background: var(--ivory);
+    color: var(--ink);
+  }
+  dialog::backdrop { background: rgba(8, 16, 12, .66); }
+  .dialog-head, .dialog-body { padding: 16px 18px; }
+  .dialog-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    border-bottom: 1px solid rgba(0,0,0,.08);
+  }
+  .dialog-head h2 { margin: 0; font-size: 20px; font-family: "Songti SC", "STSong", Palatino, serif; }
+  .dialog-head button, .ghost {
+    border: 1px solid rgba(0,0,0,.15);
+    background: transparent;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 4px 12px;
+  }
+  .dialog-body { overflow: auto; max-height: calc(86vh - 70px); }
+  .note { margin: 0 0 12px; font-size: 14px; line-height: 1.55; }
+  .chart-guide { margin: 0 0 12px; padding: 10px 12px; background: #f3eadc; border-radius: 10px; }
+  .chart-guide p { margin: 0 0 6px; font-size: 14px; line-height: 1.55; }
+  .chart-guide p:last-child { margin: 0; }
+  .chart-guide ul { margin: 0 0 8px; padding-left: 1.2em; }
+  .chart-guide li { margin: 0 0 4px; font-size: 14px; line-height: 1.55; }
+  table { border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  th, td { border: 1px solid rgba(0,0,0,.08); padding: 4px 0; text-align: center; min-width: 32px; }
+  td.raise-cell { background: #d8f3e2; color: #196f3d; font-weight: 650; }
+  td.check-cell { background: #f8d6d2; color: #7b241c; }
+  th:first-child, td:first-child {
+    position: sticky;
+    left: 0;
+    min-width: 36px;
+    background: #f3eadc;
+    font-weight: 650;
+  }
+  .pay { width: 100%; margin: 0 0 14px; }
+  .pay th, .pay td { padding: 6px 8px; }
+  .miss { padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,.08); }
+  .miss b { font-size: 16px; }
+  .miss p { margin: 4px 0 0; font-size: 14px; }
+  .empty { margin: 8px 0; color: #5c5348; }
+
+  @keyframes deal {
+    from { opacity: 0; transform: translateY(-14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card { animation: none; }
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    header { flex-direction: column; align-items: stretch; }
+    h1 { font-size: 28px; }
+    .card { width: 52px; height: 74px; }
+    .cards { min-height: 74px; gap: 4px; }
+    .pip { font-size: 24px; }
+    .corner b { font-size: 13px; }
+    .corner i { font-size: 11px; }
+    .chip { font-size: 16px; min-height: 72px; }
+    .tools { margin-left: 0; }
+    .actions { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+  <main class="table">
+    <header>
+      <div>
+        <a class="back" href="../">← 全部训练</a>
+        <p class="eyebrow">SANDS · UTH POKER</p>
+        <h1>德州扑克训练器</h1>
+        <p class="rules">金沙对庄 · 顶级德州扑克 · 一副牌 · 原注=盲注 · 翻前可加 3/4 倍 · 庄家一对才开 · 累进大奖未开</p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section>
+        <section class="felt" aria-label="牌桌">
+          <div class="spot">
+            <p id="dealer-label">庄家</p>
+            <div class="cards" id="dealer-cards"></div>
+          </div>
+          <div class="spot board">
+            <p id="board-label">共用牌</p>
+            <div class="cards" id="board-cards"></div>
+          </div>
+          <div class="spot player">
+            <p id="player-label">你</p>
+            <div class="cards" id="player-cards"></div>
+          </div>
+          <div class="bets" id="bets"></div>
+          <p class="bank" id="bank">筹码 1000 · 原注 10 · 盲注 10</p>
+          <div class="result" id="result" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="rail" id="rail">
+          <p class="step" id="play-step">先看手牌，再选过牌或加注。这手打完后会逐步解释。</p>
+          <div class="actions" id="actions"></div>
+        </section>
+
+        <div class="footer-row">
+          <button type="button" id="next" disabled>打牌中</button>
+          <label class="trips"><input type="checkbox" id="trips-toggle"> 下局三重赏 10</label>
+          <div class="tools">
+            <button type="button" id="open-chart">策略表</button>
+            <button type="button" id="open-miss">错题 <b id="miss-count">0</b></button>
+            <button type="button" id="reset">重置</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <h2>统计</h2>
+        <div class="stats" id="stats"></div>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="chart-dialog">
+    <div class="dialog-head">
+      <h2>对庄策略与赔率</h2>
+      <button type="button" id="close-chart">关闭</button>
+    </div>
+    <div class="dialog-body" id="chart-body"></div>
+  </dialog>
+
+  <dialog id="miss-dialog">
+    <div class="dialog-head">
+      <h2>错题</h2>
+      <div>
+        <button type="button" class="ghost" id="clear-miss">清空错题</button>
+        <button type="button" id="close-miss">关闭</button>
+      </div>
+    </div>
+    <div class="dialog-body" id="miss-body"></div>
+  </dialog>
+
+<script>
+/* ENGINE_START */
+const ACTION_TEXT = {
+  CHECK: "过牌",
+  R4: "加注 4 倍",
+  R3: "加注 3 倍",
+  R2: "加注 2 倍",
+  R1: "加注 1 倍",
+  FOLD: "弃牌"
+};
+const STREET_TEXT = { pre: "翻牌前", flop: "翻牌", river: "河牌" };
+const HAND_NAME = ["散牌", "对子", "两对", "三条", "顺", "同花", "夫卢", "四条", "同花顺", "黄袍麒"];
+const RANK_ORDER = ["A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2"];
+const BLIND_PAY = { 9: 500, 8: 50, 7: 10, 6: 3, 5: 1.5, 4: 1 };
+const TRIPS_PAY = { 9: 100, 8: 40, 7: 30, 6: 8, 5: 7, 4: 4, 3: 3 };
+
+// 把牌面换成比较用的点数，A 记 14
+function rankValue(rank) {
+  if (rank === "A") return 14;
+  if (rank === "K") return 13;
+  if (rank === "Q") return 12;
+  if (rank === "J") return 11;
+  if (rank === "10") return 10;
+  return Number(rank);
+}
+
+// 牌的唯一键，用来排除已出现的牌
+function cardKey(card) {
+  return card.rank + card.suit;
+}
+
+// 评估五张牌的牌型和踢脚
+function eval5(cards) {
+  const vals = cards.map((card) => rankValue(card.rank)).sort((a, b) => b - a);
+  const flush = cards.every((card) => card.suit === cards[0].suit);
+  const counts = {};
+  for (const value of vals) counts[value] = (counts[value] || 0) + 1;
+  const groups = Object.keys(counts).map((key) => ({ v: Number(key), n: counts[key] }))
+    .sort((a, b) => b.n - a.n || b.v - a.v);
+  const unique = Array.from(new Set(vals)).sort((a, b) => b - a);
+  let straightHigh = 0;
+  if (unique.length === 5) {
+    if (unique[0] - unique[4] === 4) straightHigh = unique[0];
+    else if (unique[0] === 14 && unique[1] === 5 && unique[2] === 4 && unique[3] === 3 && unique[4] === 2) {
+      straightHigh = 5;
+    }
+  }
+  if (flush && straightHigh === 14) return { cat: 9, kickers: [14], name: HAND_NAME[9] };
+  if (flush && straightHigh) return { cat: 8, kickers: [straightHigh], name: HAND_NAME[8] };
+  if (groups[0].n === 4) return { cat: 7, kickers: [groups[0].v, groups[1].v], name: HAND_NAME[7] };
+  if (groups[0].n === 3 && groups[1] && groups[1].n === 2) {
+    return { cat: 6, kickers: [groups[0].v, groups[1].v], name: HAND_NAME[6] };
+  }
+  if (flush) return { cat: 5, kickers: vals.slice(), name: HAND_NAME[5] };
+  if (straightHigh) return { cat: 4, kickers: [straightHigh], name: HAND_NAME[4] };
+  if (groups[0].n === 3) {
+    return { cat: 3, kickers: [groups[0].v, groups[1].v, groups[2].v], name: HAND_NAME[3] };
+  }
+  if (groups[0].n === 2 && groups[1] && groups[1].n === 2) {
+    const high = Math.max(groups[0].v, groups[1].v);
+    const low = Math.min(groups[0].v, groups[1].v);
+    return { cat: 2, kickers: [high, low, groups[2].v], name: HAND_NAME[2] };
+  }
+  if (groups[0].n === 2) {
+    const kick = groups.slice(1).map((group) => group.v).sort((a, b) => b - a);
+    return { cat: 1, kickers: [groups[0].v].concat(kick), name: HAND_NAME[1] };
+  }
+  return { cat: 0, kickers: vals.slice(), name: HAND_NAME[0] };
+}
+
+// 比较两手牌，正数表示前者更大
+function compareHands(left, right) {
+  if (left.cat !== right.cat) return left.cat - right.cat;
+  const size = Math.max(left.kickers.length, right.kickers.length);
+  for (let i = 0; i < size; i += 1) {
+    const delta = (left.kickers[i] || 0) - (right.kickers[i] || 0);
+    if (delta) return delta;
+  }
+  return 0;
+}
+
+// 从若干张牌里挑出最大的五张组合
+function bestHand(cards) {
+  let best = null;
+  const n = cards.length;
+  for (let a = 0; a < n - 4; a += 1) {
+    for (let b = a + 1; b < n - 3; b += 1) {
+      for (let c = b + 1; c < n - 2; c += 1) {
+        for (let d = c + 1; d < n - 1; d += 1) {
+          for (let e = d + 1; e < n; e += 1) {
+            const current = eval5([cards[a], cards[b], cards[c], cards[d], cards[e]]);
+            if (!best || compareHands(current, best) > 0) best = current;
+          }
+        }
+      }
+    }
+  }
+  return best;
+}
+
+// 判断对子是否用到了自己的手牌
+function holeMakesPair(hole, board) {
+  if (hole[0].rank === hole[1].rank) return true;
+  return board.some((card) => card.rank === hole[0].rank || card.rank === hole[1].rank);
+}
+
+// 翻牌后是否有四张同花，且手里有该花色的 10 或更大
+function hiddenFlushDraw(hole, flop) {
+  const cards = hole.concat(flop);
+  const suits = {};
+  for (const card of cards) {
+    if (!suits[card.suit]) suits[card.suit] = [];
+    suits[card.suit].push(card);
+  }
+  return Object.keys(suits).some((suit) => {
+    const group = suits[suit];
+    if (group.length < 4) return false;
+    return hole.some((card) => card.suit === suit && rankValue(card.rank) >= 10);
+  });
+}
+
+// 统计河牌后，单张就能让庄家反超的未见牌
+function dealerOuts(hole, board) {
+  const used = {};
+  hole.concat(board).forEach((card) => { used[cardKey(card)] = true; });
+  const playerBest = bestHand(hole.concat(board));
+  let outs = 0;
+  for (const suit of ["♠", "♥", "♦", "♣"]) {
+    for (const rank of RANK_ORDER) {
+      const card = { rank, suit };
+      if (used[cardKey(card)]) continue;
+      const dealerBest = bestHand([card].concat(board));
+      if (compareHands(dealerBest, playerBest) > 0) outs += 1;
+    }
+  }
+  return outs;
+}
+
+// 翻牌前是否应该直接加注 4 倍
+function shouldRaisePreflop(hole) {
+  const high = Math.max(rankValue(hole[0].rank), rankValue(hole[1].rank));
+  const low = Math.min(rankValue(hole[0].rank), rankValue(hole[1].rank));
+  const pair = hole[0].rank === hole[1].rank;
+  const suited = hole[0].suit === hole[1].suit;
+  if (pair) return low >= 3;
+  if (high === 14) return true;
+  if (high === 13) return suited || low >= 5;
+  if (high === 12) return suited ? low >= 6 : low >= 8;
+  if (high === 11) return suited ? low >= 8 : low === 10;
+  return false;
+}
+
+// 按当前街道给出策略动作和原因
+function decide(street, hole, board) {
+  if (street === "pre") {
+    if (shouldRaisePreflop(hole)) {
+      return { action: "R4", reason: "这手达到翻前加注线，直接加 4 倍。规则允许 3 倍，但能加时用 4 倍更值。" };
+    }
+    return { action: "CHECK", reason: "这手还没到翻前加注线，先过牌看翻牌。" };
+  }
+  const made = bestHand(hole.concat(board));
+  if (street === "flop") {
+    if (made.cat >= 2) {
+      return { action: "R2", reason: "翻牌后已经是" + made.name + "或更好，加注 2 倍。" };
+    }
+    if (made.cat === 1 && holeMakesPair(hole, board) && !(hole[0].rank === "2" && hole[1].rank === "2")) {
+      return { action: "R2", reason: "翻牌后成了隐藏对子，加注 2 倍。口袋 2 除外。" };
+    }
+    if (hiddenFlushDraw(hole, board)) {
+      return { action: "R2", reason: "翻牌后有四张同花，且手里有该花色 10 或更大，加注 2 倍。" };
+    }
+    return { action: "CHECK", reason: "翻牌后还没有隐藏对子、两对以上，也没有合格的同花听牌，继续过牌。" };
+  }
+  if (made.cat >= 2 || (made.cat === 1 && holeMakesPair(hole, board))) {
+    return { action: "R1", reason: "河牌后已有隐藏对子或更好，加注 1 倍。" };
+  }
+  const outs = dealerOuts(hole, board);
+  if (outs < 21) {
+    return { action: "R1", reason: "虽然还是散牌，但庄家单张反超的未见牌只有 " + outs + " 张，少于 21，加注 1 倍。" };
+  }
+  return { action: "FOLD", reason: "河牌后没有隐藏对子，庄家单张反超的未见牌有 " + outs + " 张，达到 21，弃牌。" };
+}
+
+// 按澳门顶级德州扑克规则结算原注、盲注、加注和三重赏
+function settleBets(playerBest, dealerBest, folded, bets) {
+  const result = {
+    ante: 0, blind: 0, play: 0, trips: 0,
+    anteText: "", blindText: "", playText: "", tripsText: "",
+    outcome: "push"
+  };
+  if (bets.trips) {
+    const odds = TRIPS_PAY[playerBest.cat];
+    if (odds) {
+      result.trips = bets.trips * odds;
+      result.tripsText = "三重赏中 " + playerBest.name + "，一赔" + odds;
+    } else {
+      result.trips = -bets.trips;
+      result.tripsText = "三重赏未中";
+    }
+  }
+  if (folded) {
+    result.ante = -bets.ante;
+    result.blind = -bets.blind;
+    result.anteText = "弃牌，原注输掉";
+    result.blindText = "弃牌，盲注输掉";
+    result.outcome = "fold";
+    return result;
+  }
+  const cmp = compareHands(playerBest, dealerBest);
+  const dealerOpen = dealerBest.cat >= 1;
+  if (cmp === 0) {
+    result.anteText = "牌型相同，原注退回";
+    result.blindText = "牌型相同，盲注退回";
+    result.playText = bets.play ? "牌型相同，加注退回" : "";
+    result.outcome = "push";
+    return result;
+  }
+  if (cmp > 0) {
+    if (dealerOpen) {
+      result.ante = bets.ante;
+      result.anteText = "你大过庄家，原注一赔一";
+    } else {
+      result.anteText = "庄家没有一对，原注退回";
+    }
+    const blindOdds = BLIND_PAY[playerBest.cat];
+    if (blindOdds) {
+      result.blind = bets.blind * blindOdds;
+      result.blindText = "你以" + playerBest.name + "获胜，盲注按表派彩";
+    } else {
+      result.blindText = "你赢了但不到顺，盲注退回";
+    }
+    if (bets.play) {
+      result.play = bets.play;
+      result.playText = "你大过庄家，加注一赔一";
+    }
+    result.outcome = "win";
+    return result;
+  }
+  if (dealerOpen) {
+    result.ante = -bets.ante;
+    result.anteText = "庄家开牌且更大，原注输掉";
+  } else {
+    result.anteText = "庄家没有一对，原注退回";
+  }
+  result.blind = -bets.blind;
+  result.blindText = "庄家牌更大，盲注输掉";
+  if (bets.play) {
+    result.play = -bets.play;
+    result.playText = "庄家牌更大，加注输掉";
+  }
+  result.outcome = dealerOpen ? "lose" : "push";
+  if (!dealerOpen && result.blind < 0) result.outcome = "lose";
+  return result;
+}
+/* ENGINE_END */
+
+const SUITS = [
+  { sym: "♠", red: false },
+  { sym: "♥", red: true },
+  { sym: "♦", red: true },
+  { sym: "♣", red: false }
+];
+const PLAY_KEY = "uth-play-trainer-v1";
+const ANTE = 10;
+const START_CHIPS = 1000;
+
+const els = {
+  dealer: document.getElementById("dealer-cards"),
+  dealerLabel: document.getElementById("dealer-label"),
+  board: document.getElementById("board-cards"),
+  boardLabel: document.getElementById("board-label"),
+  player: document.getElementById("player-cards"),
+  playerLabel: document.getElementById("player-label"),
+  bets: document.getElementById("bets"),
+  result: document.getElementById("result"),
+  rail: document.getElementById("rail"),
+  actions: document.getElementById("actions"),
+  playStep: document.getElementById("play-step"),
+  next: document.getElementById("next"),
+  missCount: document.getElementById("miss-count"),
+  chart: document.getElementById("chart-dialog"),
+  chartBody: document.getElementById("chart-body"),
+  miss: document.getElementById("miss-dialog"),
+  missBody: document.getElementById("miss-body"),
+  stats: document.getElementById("stats"),
+  bank: document.getElementById("bank"),
+  tripsToggle: document.getElementById("trips-toggle")
+};
+
+let playStats = freshPlayStats();
+let play = null;
+
+// 打牌成绩的空状态
+function freshPlayStats() {
+  return {
+    hands: 0, wins: 0, losses: 0, pushes: 0, folds: 0,
+    chips: START_CHIPS, profit: 0,
+    decisions: 0, correct: 0, streak: 0, best: 0,
+    pre: { n: 0, ok: 0 }, flop: { n: 0, ok: 0 }, river: { n: 0, ok: 0 },
+    tripsHands: 0, tripsHits: 0,
+    misses: []
+  };
+}
+
+// 读取本地成绩
+function loadPlayStats() {
+  try {
+    const raw = localStorage.getItem(PLAY_KEY);
+    if (!raw) return freshPlayStats();
+    const saved = JSON.parse(raw);
+    const base = freshPlayStats();
+    return Object.assign(base, saved, {
+      misses: Array.isArray(saved.misses) ? saved.misses : [],
+      pre: Object.assign(base.pre, saved.pre || {}),
+      flop: Object.assign(base.flop, saved.flop || {}),
+      river: Object.assign(base.river, saved.river || {})
+    });
+  } catch (err) {
+    console.error("读取成绩失败", err);
+    return freshPlayStats();
+  }
+}
+
+// 保存成绩
+function savePlayStats() {
+  try {
+    localStorage.setItem(PLAY_KEY, JSON.stringify(playStats));
+  } catch (err) {
+    console.error("保存成绩失败", err);
+  }
+}
+
+// 新开一副 52 张牌并洗匀
+function freshDeck() {
+  const next = [];
+  for (const suit of SUITS) {
+    for (const rank of RANK_ORDER) next.push({ rank, suit: suit.sym, red: suit.red });
+  }
+  for (let i = next.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = next[i];
+    next[i] = next[j];
+    next[j] = tmp;
+  }
+  return next;
+}
+
+// 转义插入页面的文本
+function esc(value) {
+  return String(value).replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
+}
+
+// 画出一张明牌
+function cardView(card) {
+  const el = document.createElement("div");
+  el.className = "card face" + (card.red ? " red" : "");
+  el.setAttribute("role", "img");
+  el.setAttribute("aria-label", card.rank + card.suit);
+  const rank = esc(card.rank);
+  const suit = esc(card.suit);
+  const mark = card.rank === "6" || card.rank === "9" ? ' class="u"' : "";
+  el.innerHTML =
+    '<span class="corner tl"><b' + mark + ">" + rank + "</b><i>" + suit + "</i></span>" +
+    '<span class="pip">' + suit + "</span>" +
+    '<span class="corner br"><b' + mark + ">" + rank + "</b><i>" + suit + "</i></span>";
+  return el;
+}
+
+// 画出一张暗牌
+function holeCard() {
+  const el = document.createElement("div");
+  el.className = "card back";
+  el.setAttribute("aria-hidden", "true");
+  return el;
+}
+
+// 把一组牌写进容器，可指定前几张翻开
+function fillCards(node, cards, shown) {
+  node.replaceChildren();
+  cards.forEach((card, index) => {
+    node.append(index < shown ? cardView(card) : holeCard());
+  });
+}
+
+// 百分比文案
+function pct(part, total) {
+  if (!total) return "—";
+  return Math.round((100 * part) / total) + "%";
+}
+
+// 分项正确率
+function bucketPct(bucket) {
+  return pct(bucket.ok, bucket.n);
+}
+
+// 当前街道可选手动动作
+function streetActions(street) {
+  if (street === "pre") {
+    return [
+      { id: "CHECK", label: "过牌", key: "C", kind: "check" },
+      { id: "R3", label: "3 倍", key: "3", kind: "raise" },
+      { id: "R4", label: "4 倍", key: "4", kind: "raise" }
+    ];
+  }
+  if (street === "flop") {
+    return [
+      { id: "CHECK", label: "过牌", key: "C", kind: "check" },
+      { id: "R2", label: "2 倍", key: "2", kind: "raise" }
+    ];
+  }
+  return [
+    { id: "FOLD", label: "弃牌", key: "F", kind: "fold" },
+    { id: "R1", label: "1 倍", key: "1", kind: "raise" }
+  ];
+}
+
+// 加注需要的筹码
+function raiseCost(action) {
+  if (action === "R4") return ANTE * 4;
+  if (action === "R3") return ANTE * 3;
+  if (action === "R2") return ANTE * 2;
+  if (action === "R1") return ANTE;
+  return 0;
+}
+
+// 刷新右侧统计
+function renderStats() {
+  els.stats.innerHTML =
+    "<div><b>" + playStats.hands + "</b><span>手数</span></div>" +
+    "<div><b>" + playStats.wins + "</b><span>胜</span></div>" +
+    "<div><b>" + playStats.losses + "</b><span>负</span></div>" +
+    "<div><b>" + playStats.pushes + "</b><span>平</span></div>" +
+    "<div><b>" + playStats.folds + "</b><span>弃牌</span></div>" +
+    "<div><b>" + playStats.chips + "</b><span>筹码</span></div>" +
+    "<div><b>" + playStats.profit + "</b><span>输赢</span></div>" +
+    "<div><b>" + pct(playStats.correct, playStats.decisions) + "</b><span>策略</span></div>" +
+    "<div><b>" + playStats.streak + "</b><span>连对</span></div>" +
+    "<div><b>" + playStats.best + "</b><span>最佳</span></div>" +
+    "<div><b>" + bucketPct(playStats.pre) + "</b><span>翻前</span></div>" +
+    "<div><b>" + bucketPct(playStats.flop) + "</b><span>翻牌</span></div>" +
+    "<div><b>" + bucketPct(playStats.river) + "</b><span>河牌</span></div>" +
+    "<div><b>" + playStats.tripsHits + "/" + playStats.tripsHands + "</b><span>三重赏</span></div>";
+  els.missCount.textContent = String(playStats.misses.length);
+}
+
+// 按当前街道重画动作按钮
+function renderActions() {
+  const acting = play && play.phase === "act";
+  els.actions.replaceChildren();
+  if (!acting) {
+    els.rail.classList.add("locked");
+    return;
+  }
+  streetActions(play.street).forEach((item) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "chip " + item.kind;
+    button.dataset.act = item.id;
+    button.innerHTML = "<span>" + item.label + "</span><kbd>" + item.key + "</kbd>";
+    const cost = raiseCost(item.id);
+    button.disabled = cost > playStats.chips;
+    els.actions.append(button);
+  });
+  els.rail.classList.toggle("locked", false);
+}
+
+// 当前可见牌组成的牌型名称；公共牌自己成对时单独标出
+function visibleHandName(hole, board) {
+  const best = bestHand(hole.concat(board));
+  if (best.cat === 1 && !holeMakesPair(hole, board)) return best.name + " · 公共对";
+  if (best.cat === 2 && !holeMakesPair(hole, board) && hole[0].rank !== hole[1].rank) {
+    const boardRanks = board.map((card) => card.rank);
+    const holeUsed = hole.some((card) => boardRanks.includes(card.rank));
+    if (!holeUsed) return best.name + " · 公共牌";
+  }
+  return best.name;
+}
+
+// 当前可见的共用牌数量
+function shownBoard() {
+  if (!play) return 0;
+  if (play.street === "pre" && play.phase === "act") return 0;
+  if (play.street === "flop" && play.phase === "act") return 3;
+  return 5;
+}
+
+// 手牌文字
+function cardsText(cards) {
+  return cards.map((card) => card.rank + card.suit).join(" ");
+}
+
+// 打牌复盘
+function playReviewHtml() {
+  const steps = play.steps.map((step, index) => {
+    const mark = step.ok ? "对" : "错";
+    return '<article class="step-card ' + (step.ok ? "ok" : "bad") + '"><b>第 ' + (index + 1) + " 步 · " +
+      esc(STREET_TEXT[step.street]) + " · " + mark + "</b><p>" + esc(step.cards) +
+      (step.board ? " · 公共牌 " + esc(step.board) : "") + "</p>" +
+      "<p>你选了 " + esc(ACTION_TEXT[step.your]) + "，策略是 " + esc(ACTION_TEXT[step.best]) + "</p>" +
+      "<p>" + esc(step.reason) + "</p></article>";
+  }).join("");
+  return '<p class="placeholder">' + esc(play.summary) + "</p>" +
+    (steps || '<p class="muted">这手没有需要决策的步骤。</p>');
+}
+
+// 画出当前场面
+function renderPlay() {
+  const revealed = play.phase === "review";
+  els.dealerLabel.textContent = revealed
+    ? "庄家 · " + bestHand(play.dealer.concat(play.board)).name
+    : "庄家";
+  fillCards(els.dealer, play.dealer, revealed ? 2 : 0);
+  const boardShown = revealed ? 5 : shownBoard();
+  els.boardLabel.textContent = boardShown === 0 ? "共用牌" : boardShown === 3 ? "共用牌 · 翻牌" : "共用牌";
+  fillCards(els.board, play.board, boardShown);
+  const visibleBoard = play.board.slice(0, boardShown);
+  els.playerLabel.textContent = boardShown >= 3 ? "你 · " + visibleHandName(play.player, visibleBoard) : "你";
+  fillCards(els.player, play.player, play.folded && !play.bets.trips ? 0 : 2);
+  els.bets.innerHTML =
+    "<span>原注 " + play.bets.ante + "</span>" +
+    "<span>盲注 " + play.bets.blind + "</span>" +
+    "<span>加注 " + (play.bets.play || "—") + "</span>" +
+    "<span>三重赏 " + (play.bets.trips || "—") + "</span>";
+  els.bank.textContent = "筹码 " + playStats.chips + " · 原注 " + ANTE + " · 盲注 " + ANTE;
+  if (play.phase === "review") {
+    els.playStep.textContent = "这手已经结束。看完解释后开下一手。";
+    els.result.innerHTML = playReviewHtml();
+    els.next.disabled = false;
+    els.next.textContent = "下一手";
+    els.tripsToggle.disabled = false;
+  } else {
+    const hint = play.street === "pre"
+      ? "翻牌前：过牌，或加注 3 倍 / 4 倍。"
+      : play.street === "flop"
+        ? "翻牌后：过牌，或加注 2 倍。"
+        : "河牌后：弃牌，或加注 1 倍。";
+    els.playStep.textContent = hint;
+    els.result.innerHTML = '<p class="placeholder">直接选动作。打完后牌面下方会解释每一步。</p>';
+    els.next.disabled = true;
+    els.next.textContent = "打牌中";
+    els.tripsToggle.disabled = true;
+  }
+  renderActions();
+}
+
+// 记录一步决策
+function recordStep(action, decision) {
+  const boardShown = shownBoard();
+  const ok = action === decision.action;
+  play.steps.push({
+    street: play.street,
+    cards: cardsText(play.player),
+    board: boardShown ? cardsText(play.board.slice(0, boardShown)) : "",
+    your: action,
+    best: decision.action,
+    reason: decision.reason,
+    ok
+  });
+  playStats.decisions += 1;
+  if (ok) playStats.correct += 1;
+  const bucket = playStats[play.street];
+  bucket.n += 1;
+  if (ok) bucket.ok += 1;
+  if (!ok) {
+    playStats.misses.unshift({
+      street: STREET_TEXT[play.street],
+      player: play.player.map((card) => ({ rank: card.rank, suit: card.suit })),
+      board: play.board.slice(0, boardShown).map((card) => ({ rank: card.rank, suit: card.suit })),
+      yourAction: ACTION_TEXT[action],
+      action: ACTION_TEXT[decision.action],
+      reason: decision.reason
+    });
+    playStats.misses = playStats.misses.slice(0, 40);
+  }
+}
+
+// 结算并把净输赢写回筹码
+function finishHand(folded) {
+  play.folded = folded;
+  play.phase = "review";
+  const playerBest = bestHand(play.player.concat(play.board));
+  const dealerBest = bestHand(play.dealer.concat(play.board));
+  const settled = settleBets(playerBest, dealerBest, folded, play.bets);
+  const net = settled.ante + settled.blind + settled.play + settled.trips;
+  // 输掉的注已经在下注时扣过，这里只退回赢得或打平的本金和奖金
+  if (settled.ante > 0) playStats.chips += play.bets.ante + settled.ante;
+  else if (settled.ante === 0) playStats.chips += play.bets.ante;
+  if (settled.blind > 0) playStats.chips += play.bets.blind + settled.blind;
+  else if (settled.blind === 0) playStats.chips += play.bets.blind;
+  if (play.bets.play) {
+    if (settled.play > 0) playStats.chips += play.bets.play + settled.play;
+    else if (settled.play === 0) playStats.chips += play.bets.play;
+  }
+  if (play.bets.trips) {
+    playStats.tripsHands += 1;
+    if (settled.trips > 0) {
+      playStats.tripsHits += 1;
+      playStats.chips += play.bets.trips + settled.trips;
+    }
+  }
+  playStats.hands += 1;
+  playStats.profit += net;
+  if (settled.outcome === "win") playStats.wins += 1;
+  else if (settled.outcome === "fold") playStats.folds += 1;
+  else if (settled.outcome === "lose") playStats.losses += 1;
+  else playStats.pushes += 1;
+  const allOk = play.steps.every((step) => step.ok);
+  if (play.steps.length) {
+    if (allOk) {
+      playStats.streak += 1;
+      if (playStats.streak > playStats.best) playStats.best = playStats.streak;
+    } else {
+      playStats.streak = 0;
+    }
+  }
+  const dealerOpen = dealerBest.cat >= 1 ? "庄家开牌" : "庄家没开";
+  play.summary = (folded ? "你弃牌" : "你 " + playerBest.name + " · 庄家 " + dealerBest.name + " · " + dealerOpen) +
+    " · 这手筹码 " + (net > 0 ? "+" : "") + net +
+    " · 策略 " + play.steps.filter((step) => step.ok).length + "/" + play.steps.length +
+    "。" + settled.anteText + "；" + settled.blindText +
+    (settled.playText ? "；" + settled.playText : "") +
+    (settled.tripsText ? "；" + settled.tripsText : "");
+  savePlayStats();
+  renderStats();
+  renderPlay();
+}
+
+// 开始一手
+function startPlay() {
+  const tripsOn = els.tripsToggle.checked;
+  const need = ANTE * 2 + (tripsOn ? ANTE : 0);
+  if (playStats.chips < need) playStats.chips = START_CHIPS;
+  playStats.chips -= ANTE * 2;
+  if (tripsOn) playStats.chips -= ANTE;
+  const deck = freshDeck();
+  play = {
+    player: [deck.pop(), deck.pop()],
+    dealer: [deck.pop(), deck.pop()],
+    board: [deck.pop(), deck.pop(), deck.pop(), deck.pop(), deck.pop()],
+    street: "pre",
+    phase: "act",
+    folded: false,
+    bets: { ante: ANTE, blind: ANTE, play: 0, trips: tripsOn ? ANTE : 0 },
+    steps: [],
+    summary: ""
+  };
+  renderStats();
+  renderPlay();
+}
+
+// 执行当前动作
+function actPlay(action) {
+  if (!play || play.phase !== "act") return;
+  const allowed = streetActions(play.street).some((item) => item.id === action);
+  if (!allowed) return;
+  const cost = raiseCost(action);
+  if (cost > playStats.chips) return;
+  const board = play.street === "pre" ? [] : play.board.slice(0, play.street === "flop" ? 3 : 5);
+  const decision = decide(play.street, play.player, board);
+  recordStep(action, decision);
+  if (action === "FOLD") {
+    finishHand(true);
+    return;
+  }
+  if (cost) {
+    playStats.chips -= cost;
+    play.bets.play = cost;
+    finishHand(false);
+    return;
+  }
+  if (play.street === "pre") play.street = "flop";
+  else if (play.street === "flop") play.street = "river";
+  savePlayStats();
+  renderStats();
+  renderPlay();
+}
+
+// 画出策略表和赔率
+function renderChart() {
+  const head = "<tr><th></th>" + RANK_ORDER.map((rank) => "<th>" + rank + "</th>").join("") + "</tr>";
+  const body = RANK_ORDER.map((row, rowIndex) => {
+    const cells = RANK_ORDER.map((col, colIndex) => {
+      let hole;
+      if (rowIndex === colIndex) hole = [{ rank: row, suit: "♠" }, { rank: col, suit: "♥" }];
+      else if (colIndex > rowIndex) hole = [{ rank: row, suit: "♠" }, { rank: col, suit: "♠" }];
+      else hole = [{ rank: row, suit: "♠" }, { rank: col, suit: "♥" }];
+      const raise = shouldRaisePreflop(hole);
+      const label = rowIndex === colIndex ? row + col : colIndex > rowIndex ? row + col + "s" : col + row + "o";
+      return '<td class="' + (raise ? "raise-cell" : "check-cell") + '" title="' + label + '">' +
+        (raise ? "4倍" : "过") + "</td>";
+    }).join("");
+    return "<tr><td>" + row + "</td>" + cells + "</tr>";
+  }).join("");
+  els.chartBody.innerHTML =
+    '<div class="chart-guide">' +
+      "<p><b>怎么打：</b>你和庄家比最大五张牌。每手只能加注一次，越早加，倍数越大。</p>" +
+      "<ul>" +
+        "<li>翻牌前：对 3 以上、任意 A、同花 K、K5o 以上、Q6s / Q8o 以上、J8s / JTo，加 4 倍；其余过牌。</li>" +
+        "<li>翻牌后：两对以上、隐藏对子（口袋 2 除外）、带手里 10 以上的四张同花，加 2 倍。</li>" +
+        "<li>河牌后：隐藏对子或更好就加 1 倍；否则数庄家单张反超的未见牌，少于 21 张也加，否则弃牌。</li>" +
+        "<li>三重赏庄家优势高，训练默认不下。累进大奖的固定奖额公报未公布，这页先不开。</li>" +
+      "</ul>" +
+    "</div>" +
+    '<p class="note">翻牌前加注表。右上为同花，左下为不同花，对角线为对子。</p>' +
+    "<table>" + head + body + "</table>" +
+    '<p class="note" style="margin-top:14px">盲注：只有你赢且牌型达到顺或以上才按表派彩。原注：庄家一对才开，否则退回。加注：只比大小，一赔一。</p>' +
+    '<table class="pay"><tr><th>牌型</th><th>盲注</th><th>三重赏</th></tr>' +
+    "<tr><td>黄袍麒</td><td>500:1</td><td>100:1</td></tr>" +
+    "<tr><td>同花顺</td><td>50:1</td><td>40:1</td></tr>" +
+    "<tr><td>四条</td><td>10:1</td><td>30:1</td></tr>" +
+    "<tr><td>夫卢</td><td>3:1</td><td>8:1</td></tr>" +
+    "<tr><td>同花</td><td>3:2</td><td>7:1</td></tr>" +
+    "<tr><td>顺</td><td>1:1</td><td>4:1</td></tr>" +
+    "<tr><td>三条</td><td>退回</td><td>3:1</td></tr></table>";
+}
+
+// 列出打牌错题
+function renderMisses() {
+  const misses = playStats.misses;
+  if (!misses.length) {
+    els.missBody.innerHTML = '<p class="empty">还没有错题。</p>';
+    return;
+  }
+  els.missBody.innerHTML = misses.map((miss) => {
+    const yours = esc(miss.player.map((card) => card.rank + card.suit).join(" "));
+    const board = miss.board.length ? "　公共牌 " + esc(miss.board.map((card) => card.rank + card.suit).join(" ")) : "";
+    return '<article class="miss"><b>' + yours + "</b>　" + esc(miss.street) + board +
+      "<p>你：" + esc(miss.yourAction) + "</p>" +
+      "<p>对：" + esc(miss.action) + "</p>" +
+      "<p>" + esc(miss.reason) + "</p></article>";
+  }).join("");
+}
+
+els.actions.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-act]");
+  if (!button || button.disabled) return;
+  actPlay(button.dataset.act);
+});
+
+els.next.addEventListener("click", () => {
+  if (play && play.phase === "review") startPlay();
+});
+
+document.getElementById("open-chart").addEventListener("click", () => {
+  renderChart();
+  els.chart.showModal();
+});
+document.getElementById("close-chart").addEventListener("click", () => els.chart.close());
+els.chart.addEventListener("click", (event) => {
+  if (event.target === els.chart) els.chart.close();
+});
+
+document.getElementById("open-miss").addEventListener("click", () => {
+  renderMisses();
+  els.miss.showModal();
+});
+document.getElementById("close-miss").addEventListener("click", () => els.miss.close());
+document.getElementById("clear-miss").addEventListener("click", () => {
+  playStats.misses = [];
+  savePlayStats();
+  renderStats();
+  renderMisses();
+});
+els.miss.addEventListener("click", (event) => {
+  if (event.target === els.miss) els.miss.close();
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  if (!confirm("清空打牌统计，并把筹码恢复到 1000？")) return;
+  playStats = freshPlayStats();
+  savePlayStats();
+  play = null;
+  startPlay();
+  renderStats();
+});
+
+window.addEventListener("keydown", (event) => {
+  if (event.repeat) return;
+  if (document.querySelector("dialog[open]")) return;
+  if (event.target && (event.target.tagName === "INPUT" || event.target.tagName === "BUTTON")) return;
+  if (event.key === " " || event.key === "Enter") {
+    if (event.key === " ") event.preventDefault();
+    if (play && play.phase === "review") startPlay();
+    return;
+  }
+  const key = event.key.toLowerCase();
+  if (key === "c") actPlay("CHECK");
+  else if (key === "3") actPlay("R3");
+  else if (key === "4") actPlay("R4");
+  else if (key === "2") actPlay("R2");
+  else if (key === "1") actPlay("R1");
+  else if (key === "f") actPlay("FOLD");
+});
+
+playStats = loadPlayStats();
+renderStats();
+startPlay();
+</script>
+</body>
+</html>

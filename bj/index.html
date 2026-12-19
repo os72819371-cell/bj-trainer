@@ -66,6 +66,10 @@
     align-items: flex-end;
     padding: 4px 8px 12px;
   }
+  header .tools {
+    margin: 0;
+    justify-content: flex-end;
+  }
   .eyebrow {
     margin: 0 0 2px;
     letter-spacing: 0.18em;
@@ -290,6 +294,32 @@
     font-weight: 650;
   }
   #next:disabled { opacity: .45; cursor: default; }
+  /* 打完一手后，下一手钉在屏幕底部，不用再往下翻 */
+  body.next-ready { padding-bottom: 28px; }
+  body.next-ready .rail { display: none; }
+  body.next-ready .felt { padding-bottom: 78px; }
+  body.next-ready::after {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(78px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(180deg, transparent, #140c09 42%);
+    pointer-events: none;
+    z-index: 24;
+  }
+  #next.float {
+    position: fixed;
+    left: 50%;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 25;
+    min-width: 168px;
+    padding: 12px 28px;
+    font-size: 17px;
+    box-shadow: 0 12px 28px rgba(0,0,0,.4);
+  }
   .tools { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
   .tools button { background: rgba(0,0,0,.2); }
   .hidden { display: none !important; }
@@ -385,6 +415,7 @@
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
     header { flex-direction: column; align-items: stretch; }
+    header .tools { justify-content: flex-start; }
     h1 { font-size: 28px; }
     .card { width: 72px; height: 102px; }
     .cards { min-height: 102px; }
@@ -402,6 +433,11 @@
         <p class="eyebrow">BASIC STRATEGY</p>
         <h1>21点训练器</h1>
         <p class="rules">6 副 · 发一半洗牌 · 庄家软 17 停牌 · 分牌后可加倍 · 不投降 · 不买保险</p>
+      </div>
+      <div class="tools">
+        <button type="button" id="open-chart">策略表</button>
+        <button type="button" id="open-miss">错题 <b id="miss-count">0</b></button>
+        <button type="button" id="reset">重置</button>
       </div>
     </header>
 
@@ -432,11 +468,6 @@
 
         <div class="footer-row">
           <button type="button" id="next" disabled>打牌中</button>
-          <div class="tools">
-            <button type="button" id="open-chart">策略表</button>
-            <button type="button" id="open-miss">错题 <b id="miss-count">0</b></button>
-            <button type="button" id="reset">重置</button>
-          </div>
         </div>
       </section>
 
@@ -923,15 +954,15 @@ function legalDecision(hand) {
 
 // 画出打牌场面
 function renderPlay() {
-  els.dealerLabel.textContent = play.holeHidden ? "庄家" : "庄家 · " + evalHand(play.dealer).total + " 点";
+  els.dealerLabel.textContent = "庄家";
   fillCards(els.dealer, play.dealer, play.holeHidden);
   els.playerLabel.textContent = "你";
   els.playerHands.replaceChildren();
   play.hands.forEach((hand, index) => {
     const box = document.createElement("div");
     box.className = "hand" + (play.phase === "act" && index === play.active ? " active" : "");
-    const info = evalHand(hand.cards, { fromSplit: hand.fromSplit });
-    box.innerHTML = "<small>第 " + (index + 1) + " 手 · " + info.total + " 点 · 注 " + hand.bet +
+    // 牌桌不写点数，让玩家自己看牌计算
+    box.innerHTML = "<small>第 " + (index + 1) + " 手 · 注 " + hand.bet +
       (hand.result ? " · " + hand.result : "") + "</small>";
     const cards = document.createElement("div");
     cards.className = "cards";
@@ -950,6 +981,10 @@ function renderPlay() {
     els.next.disabled = true;
     els.next.textContent = "打牌中";
   }
+  // 复盘出现后把下一手浮到底部，方便直接开下一把
+  const nextReady = play.phase === "review";
+  els.next.classList.toggle("float", nextReady);
+  document.body.classList.toggle("next-ready", nextReady);
   renderActions();
 }
 
@@ -1072,7 +1107,7 @@ function settlePlay() {
     }
   }
   play.phase = "review";
-  play.summary = "庄家 " + dealerHand.total + " 点 · 这手筹码 " + (delta > 0 ? "+" : "") + delta +
+  play.summary = "这手筹码 " + (delta > 0 ? "+" : "") + delta +
     " · 策略 " + play.steps.filter((step) => step.ok).length + "/" + play.steps.length;
   savePlayStats();
   renderStats();

@@ -410,6 +410,8 @@
   .chart-guide { margin: 0 0 12px; padding: 10px 12px; background: #f3eadc; border-radius: 10px; }
   .chart-guide p { margin: 0 0 6px; font-size: 14px; line-height: 1.55; }
   .chart-guide p:last-child { margin: 0; }
+  .chart-guide ul { margin: 0 0 8px; padding-left: 1.2em; }
+  .chart-guide li { margin: 0 0 4px; font-size: 14px; line-height: 1.55; }
   #chart-dialog { overflow: visible; }
   .chart-tip {
     position: absolute;
@@ -1565,6 +1567,15 @@ function renderChart() {
 
   els.chartBody.innerHTML =
     '<div class="chart-guide">' +
+      "<p><b>记忆口诀：</b></p>" +
+      "<ul>" +
+        "<li>庄家弱，自己稳。</li>" +
+        "<li>庄家强，自己争。</li>" +
+        "<li>自己 12–16 点，对方弱牌倾向停牌。</li>" +
+        "<li>自己 12–16 点，对方强牌倾向要牌。</li>" +
+        "<li>A 和 8 的对子通常分牌，10 的对子不分。</li>" +
+        "<li>好牌不要轻易拆，烂牌可以考虑拆，有潜力的牌值得拆。</li>" +
+      "</ul>" +
       "<p><b>怎么看：</b>先找你的牌力那一行，再对庄家明牌那一列。对子先查对子表。</p>" +
       "<p><b>为什么 2–6 偏弱、7–A 偏强：</b>庄家不到 17 必须继续要牌，到 17 及以上停牌。这套桌子软 17 也停。你能先看到庄家的一张明牌。</p>" +
       "<p>明牌 2–6 时，庄家离 17 还远，必须继续要。比如明牌 6，暗牌常见是 10，现在才 16，再要一张很容易超过 21。明牌越小，要牌次数越多，爆牌机会越大。5、6 最容易爆，2、3、4 也偏容易爆。庄家明牌 2–6 时，最终爆牌大约三到四成。你拿硬 13–16 时，自己再要也容易爆，但庄家更可能先爆，所以常常停牌，把爆牌风险留给庄家。</p>" +

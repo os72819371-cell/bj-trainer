@@ -178,6 +178,18 @@
   }
   .hand.active { background: rgba(255,255,255,.08); }
   .hand small { display: block; margin-bottom: 6px; color: rgba(255,255,255,.72); }
+  .hand .hand-result {
+    margin: 10px 0 0;
+    text-align: center;
+    font-family: "Iowan Old Style", Palatino, "Songti SC", "STSong", serif;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    line-height: 1.1;
+  }
+  .hand .hand-result.win { color: #ffe08a; text-shadow: 0 0 18px rgba(255, 208, 96, .45); }
+  .hand .hand-result.lose { color: #ffb0a8; text-shadow: 0 0 18px rgba(255, 120, 110, .4); }
+  .hand .hand-result.push { color: #fbf6ee; }
   .bank {
     margin: 10px 0 0;
     text-align: center;
@@ -296,8 +308,21 @@
   #next:disabled { opacity: .45; cursor: default; }
   /* 打完一手后，下一手钉在屏幕底部，不用再往下翻 */
   body.next-ready { padding-bottom: 28px; }
-  body.next-ready .rail { display: none; }
-  body.next-ready .felt { padding-bottom: 78px; }
+  body.next-ready .rail { padding-bottom: 78px; }
+  .play-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: #d9ffe8;
+    background: rgba(31, 138, 88, .38);
+  }
+  .play-status.done {
+    color: var(--brass);
+    background: rgba(230, 201, 138, .16);
+  }
   body.next-ready::after {
     content: "";
     position: fixed;
@@ -421,6 +446,7 @@
     .cards { min-height: 102px; }
     .pip { font-size: 34px; }
     .chip { font-size: 16px; border-width: 6px; }
+    .hand .hand-result { font-size: 32px; }
     .tools { margin-left: 0; }
   }
 </style>
@@ -438,6 +464,7 @@
         <button type="button" id="open-chart">策略表</button>
         <button type="button" id="open-miss">错题 <b id="miss-count">0</b></button>
         <button type="button" id="reset">重置</button>
+        <span class="play-status" id="play-status">打牌中</span>
       </div>
     </header>
 
@@ -756,7 +783,8 @@ const els = {
   miss: document.getElementById("miss-dialog"),
   missBody: document.getElementById("miss-body"),
   stats: document.getElementById("stats"),
-  bank: document.getElementById("bank")
+  bank: document.getElementById("bank"),
+  playStatus: document.getElementById("play-status")
 };
 
 let shoe = [];
@@ -962,12 +990,19 @@ function renderPlay() {
     const box = document.createElement("div");
     box.className = "hand" + (play.phase === "act" && index === play.active ? " active" : "");
     // 牌桌不写点数，让玩家自己看牌计算
-    box.innerHTML = "<small>第 " + (index + 1) + " 手 · 注 " + hand.bet +
-      (hand.result ? " · " + hand.result : "") + "</small>";
+    box.innerHTML = "<small>第 " + (index + 1) + " 手 · 注 " + hand.bet + "</small>";
     const cards = document.createElement("div");
     cards.className = "cards";
     fillCards(cards, hand.cards, false);
     box.append(cards);
+    // 打完后把输赢单独放大，方便一眼看到
+    if (hand.result) {
+      const banner = document.createElement("p");
+      const tone = { "赢": "win", "黑杰克": "win", "输": "lose", "爆牌": "lose", "庄家黑杰克": "lose" };
+      banner.className = "hand-result " + (tone[hand.result] || "push");
+      banner.textContent = hand.result;
+      box.append(banner);
+    }
     els.playerHands.append(box);
   });
   els.bank.textContent = "筹码 " + playStats.chips + " · 本注 " + BASE_BET +
@@ -976,14 +1011,18 @@ function renderPlay() {
     els.result.innerHTML = playReviewHtml();
     els.next.disabled = false;
     els.next.textContent = "下一手";
+    els.playStatus.textContent = "已结束";
   } else {
     els.result.innerHTML = '<p class="placeholder">直接选动作。打完后牌面下方会解释每一步。</p>';
     els.next.disabled = true;
-    els.next.textContent = "打牌中";
+    els.next.textContent = "下一手";
+    els.playStatus.textContent = "打牌中";
   }
   // 复盘出现后把下一手浮到底部，方便直接开下一把
   const nextReady = play.phase === "review";
   els.next.classList.toggle("float", nextReady);
+  els.next.hidden = !nextReady;
+  els.playStatus.classList.toggle("done", nextReady);
   document.body.classList.toggle("next-ready", nextReady);
   renderActions();
 }

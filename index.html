@@ -140,20 +140,18 @@
     color: var(--ivory);
   }
   .stats span { font-size: 11px; color: rgba(251,246,238,.62); }
-  .explain {
-    margin-top: 12px;
-    min-height: 180px;
-  }
-  .explain .placeholder, .explain p { margin: 0 0 8px; font-size: 14px; line-height: 1.5; }
   .step-card {
     background: rgba(8, 28, 20, .42);
     border-radius: 12px;
     padding: 8px 10px;
-    margin: 0 0 8px;
+    margin: 8px 0 0;
+    text-align: left;
   }
   .step-card.bad { box-shadow: inset 0 0 0 1px rgba(255,176,168,.55); }
   .step-card.ok { box-shadow: inset 0 0 0 1px rgba(183,240,203,.35); }
   .step-card b { display: block; margin-bottom: 4px; }
+  .step-card p { margin: 0 0 6px; font-size: 14px; line-height: 1.5; }
+  .step-card p:last-child { margin: 0; }
   .muted { color: rgba(251,246,238,.7); }
 
   .filters {
@@ -522,7 +520,7 @@
             <p class="picked-line" id="picked-line">先选硬牌、软牌、对子或黑杰克。</p>
             <p class="step">2 · 动作</p>
           </div>
-          <p class="step hidden" id="play-step">直接选动作。这手打完后，右边会逐步解释。</p>
+          <p class="step hidden" id="play-step">直接选动作。这手打完后，牌面下方会逐步解释。</p>
           <div class="actions" id="actions">
             <button type="button" class="chip hit" data-act="H"><span>要牌</span><kbd>H</kbd></button>
             <button type="button" class="chip stand" data-act="S"><span>停牌</span><kbd>S</kbd></button>
@@ -545,7 +543,6 @@
       <aside class="side">
         <h2>统计</h2>
         <div class="stats" id="stats"></div>
-        <div class="explain" id="explain"></div>
       </aside>
     </div>
   </main>
@@ -839,7 +836,6 @@ const els = {
   missBody: document.getElementById("miss-body"),
   modes: document.getElementById("modes"),
   stats: document.getElementById("stats"),
-  explain: document.getElementById("explain"),
   bank: document.getElementById("bank")
 };
 
@@ -1162,22 +1158,8 @@ function renderResult() {
   els.next.textContent = "下一手";
 }
 
-// 右侧解释区
-function renderExplain() {
-  if (mode === "drill") {
-    if (phase !== "result" || !graded) {
-      els.explain.innerHTML = '<p class="placeholder">答完后，这里给出牌力和动作解释。</p>';
-      return;
-    }
-    els.explain.innerHTML =
-      "<p><b>" + esc(current.hand.label) + "</b> 对庄家 " + esc(current.dealer.rank) + "</p>" +
-      "<p>" + esc(graded.decision.reason) + "</p>";
-    return;
-  }
-  if (!play || play.phase !== "review") {
-    els.explain.innerHTML = '<p class="placeholder">这手打完后，这里按步骤解释你的每个动作。</p>';
-    return;
-  }
+// 打牌复盘：每一步对错和原因
+function playReviewHtml() {
   const steps = play.steps.map((step, index) => {
     const mark = step.ok ? "对" : "错";
     return '<article class="step-card ' + (step.ok ? "ok" : "bad") + '"><b>第 ' + (index + 1) + " 步 · " + mark +
@@ -1185,8 +1167,7 @@ function renderExplain() {
       "<p>你选了 " + esc(ACTION_TEXT[step.your]) + "，策略是 " + esc(ACTION_TEXT[step.best]) + "</p>" +
       "<p>" + esc(step.reason) + "</p></article>";
   }).join("");
-  els.explain.innerHTML =
-    "<p><b>" + esc(play.summary) + "</b></p>" +
+  return '<p class="placeholder">' + esc(play.summary) + "</p>" +
     (steps || '<p class="muted">这手没有需要决策的步骤。</p>');
 }
 
@@ -1223,7 +1204,6 @@ function deal() {
   renderPower();
   renderActions();
   renderResult();
-  renderExplain();
 }
 
 // 刷题判题
@@ -1267,7 +1247,6 @@ function grade(action) {
   renderPower();
   renderActions();
   renderResult();
-  renderExplain();
   if (powerOk && actionOk && els.autoNext.checked) {
     const token = dealToken;
     autoTimer = setTimeout(() => {
@@ -1324,16 +1303,15 @@ function renderPlay() {
   els.bank.textContent = "筹码 " + playStats.chips + " · 本注 " + BASE_BET +
     (shoe.length <= CUT_REMAIN ? " · 这手结束后洗牌" : "");
   if (play.phase === "review") {
-    els.result.innerHTML = '<p class="placeholder">' + esc(play.summary) + "</p>";
+    els.result.innerHTML = playReviewHtml();
     els.next.disabled = false;
     els.next.textContent = "下一手";
   } else {
-    els.result.innerHTML = '<p class="placeholder">直接选动作。打完后右边会解释每一步。</p>';
+    els.result.innerHTML = '<p class="placeholder">直接选动作。打完后牌面下方会解释每一步。</p>';
     els.next.disabled = true;
     els.next.textContent = "打牌中";
   }
   renderActions();
-  renderExplain();
 }
 
 // 记录一步决策，并按对错更新打牌统计
@@ -1633,7 +1611,6 @@ function setMode(next) {
       renderPower();
       renderActions();
       renderResult();
-      renderExplain();
     }
     return;
   }

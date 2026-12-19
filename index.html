@@ -85,23 +85,13 @@
     color: rgba(251,246,238,.78);
     font-size: 13px;
   }
-  .modes {
-    display: flex;
-    gap: 8px;
-  }
-  .modes button, .filters button, .tools button, .check {
+  .tools button {
     border: 1px solid rgba(230,201,138,.35);
     background: transparent;
     color: var(--brass);
     border-radius: 999px;
     padding: 5px 12px;
     font-size: 13px;
-  }
-  .modes button[aria-pressed="true"],
-  .filters button[aria-pressed="true"] {
-    background: var(--brass);
-    color: var(--wood-deep);
-    border-color: var(--brass);
   }
 
   .layout {
@@ -153,13 +143,6 @@
   .step-card p { margin: 0 0 6px; font-size: 14px; line-height: 1.5; }
   .step-card p:last-child { margin: 0; }
   .muted { color: rgba(251,246,238,.7); }
-
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 0 0 12px;
-  }
 
   .felt {
     background:
@@ -241,38 +224,7 @@
   }
 
   .result { min-height: 72px; margin-top: 12px; }
-  .placeholder, .countline, .reason { margin: 0; }
-  .placeholder { text-align: center; color: rgba(255,255,255,.8); font-size: 14px; padding-top: 8px; }
-  .result-card {
-    display: grid;
-    grid-template-columns: auto 1fr 1fr;
-    gap: 10px;
-    align-items: center;
-    background: rgba(8, 28, 20, .42);
-    border-radius: 14px;
-    padding: 10px 12px;
-  }
-  .stamp {
-    width: 72px;
-    height: 72px;
-    display: grid;
-    place-items: center;
-    border: 3px solid currentColor;
-    border-radius: 50%;
-    font-family: "Songti SC", "STSong", serif;
-    font-size: 18px;
-    letter-spacing: 0.08em;
-    transform: rotate(-8deg);
-  }
-  .stamp.ok { color: #b7f0cb; }
-  .stamp.bad { color: #ffd0cb; }
-  .result-card span { display: block; font-size: 12px; color: rgba(255,255,255,.62); }
-  .result-card strong { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
-  .result-card em { display: block; margin-top: 2px; font-style: normal; font-size: 13px; color: rgba(255,255,255,.78); }
-  .result-card em.ok { color: #b7f0cb; }
-  .result-card em.bad { color: #ffd0cb; }
-  .reason, .countline { padding: 8px 4px 0; font-size: 14px; color: rgba(255,255,255,.9); }
-  .countline { color: rgba(255,255,255,.7); font-variant-numeric: tabular-nums; }
+  .placeholder { margin: 0; text-align: center; color: rgba(255,255,255,.8); font-size: 14px; padding-top: 8px; }
 
   .rail {
     margin-top: 12px;
@@ -286,27 +238,6 @@
     font-size: 13px;
     color: var(--brass);
   }
-  .kinds, .nums { display: flex; flex-wrap: wrap; gap: 6px; }
-  .nums { margin-top: 8px; min-height: 38px; }
-  .kinds button, .nums button {
-    border: 1px solid rgba(251,246,238,.2);
-    background: rgba(255,255,255,.06);
-    border-radius: 9px;
-    padding: 6px 10px;
-    min-width: 52px;
-  }
-  .kinds button[aria-pressed="true"], .nums button[aria-pressed="true"] {
-    background: var(--ivory);
-    color: var(--ink);
-    border-color: var(--ivory);
-  }
-  .nums button[aria-pressed="true"] kbd, .kinds button[aria-pressed="true"] kbd {
-    border-color: rgba(0,0,0,.25);
-  }
-  .num-note { margin: 0; font-size: 13px; color: rgba(251,246,238,.75); }
-  .picked-line { min-height: 20px; margin: 8px 0 0; font-size: 13px; color: rgba(251,246,238,.84); }
-  .need { animation: shake .35s ease; }
-
   .actions {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -333,10 +264,7 @@
   .chip.stand { background: radial-gradient(circle at 35% 30%, #fff5f4, #f0b2ac 46%, #d36b63); }
   .chip.double { background: radial-gradient(circle at 35% 30%, #fff8e8, #f0d48a 46%, #d7ae4a); }
   .chip.split { background: radial-gradient(circle at 35% 30%, #f3fff6, #b7e7c3 46%, #6fbf84); }
-  .rail:not(.ready):not(.locked) .chip { filter: saturate(.4) brightness(.86); }
   .chip:disabled { opacity: .38; cursor: default; filter: saturate(.3); }
-  .chip.correct-choice { box-shadow: inset 0 0 0 5px rgba(0,0,0,.12), 0 0 0 3px #b7f0cb; }
-  .chip.wrong-choice { box-shadow: inset 0 0 0 5px rgba(0,0,0,.12), 0 0 0 3px #ffb0a8; }
 
   .footer-row {
     display: flex;
@@ -355,8 +283,6 @@
     font-weight: 650;
   }
   #next:disabled { opacity: .45; cursor: default; }
-  .check { display: inline-flex; align-items: center; gap: 6px; }
-  .check input { accent-color: var(--brass); }
   .tools { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
   .tools button { background: rgba(0,0,0,.2); }
   .hidden { display: none !important; }
@@ -446,14 +372,8 @@
     from { opacity: 0; transform: translateY(-14px); }
     to { opacity: 1; transform: none; }
   }
-  @keyframes shake {
-    20% { transform: translateX(-4px); }
-    40% { transform: translateX(4px); }
-    60% { transform: translateX(-3px); }
-    80% { transform: translateX(3px); }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .card, .need { animation: none; }
+    .card { animation: none; }
   }
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
@@ -462,8 +382,6 @@
     .card { width: 72px; height: 102px; }
     .cards { min-height: 102px; }
     .pip { font-size: 34px; }
-    .result-card { grid-template-columns: 1fr 1fr; }
-    .stamp { display: none; }
     .chip { font-size: 16px; border-width: 6px; }
     .tools { margin-left: 0; }
   }
@@ -477,22 +395,10 @@
         <h1>21点训练器</h1>
         <p class="rules">6 副 · 发一半洗牌 · 庄家软 17 停牌 · 分牌后可加倍 · 不投降 · 不买保险</p>
       </div>
-      <div class="modes" id="modes">
-        <button type="button" data-mode="play" aria-pressed="true">打牌</button>
-        <button type="button" data-mode="drill" aria-pressed="false">刷题</button>
-      </div>
     </header>
 
     <div class="layout">
       <section>
-        <div class="filters hidden" id="filters">
-          <button type="button" data-filter="all" aria-pressed="true">全部</button>
-          <button type="button" data-filter="hard">硬牌</button>
-          <button type="button" data-filter="soft">软牌</button>
-          <button type="button" data-filter="pair">对子</button>
-          <button type="button" data-filter="bj">黑杰克</button>
-        </div>
-
         <section class="felt" aria-label="牌桌">
           <div class="spot">
             <p id="dealer-label">庄家</p>
@@ -501,26 +407,13 @@
           <div class="spot player">
             <p id="player-label">你</p>
             <div class="hands" id="player-hands"></div>
-            <div class="cards hidden" id="player-cards"></div>
           </div>
           <p class="bank" id="bank">筹码 1000 · 本注 10</p>
           <div class="result" id="result" role="status" aria-live="polite"></div>
         </section>
 
         <section class="rail" id="rail">
-          <div id="drill-rail">
-            <p class="step">1 · 牌力　对子优先，含 5、5 和 10、10。A 加 10 点报黑杰克。</p>
-            <div class="kinds" id="kinds">
-              <button type="button" data-kind="hard">硬牌 <kbd>Q</kbd></button>
-              <button type="button" data-kind="soft">软牌 <kbd>W</kbd></button>
-              <button type="button" data-kind="pair">对子 <kbd>E</kbd></button>
-              <button type="button" data-kind="bj">黑杰克 <kbd>R</kbd></button>
-            </div>
-            <div class="nums" id="nums"></div>
-            <p class="picked-line" id="picked-line">先选硬牌、软牌、对子或黑杰克。</p>
-            <p class="step">2 · 动作</p>
-          </div>
-          <p class="step hidden" id="play-step">直接选动作。这手打完后，牌面下方会逐步解释。</p>
+          <p class="step" id="play-step">直接选动作。这手打完后，牌面下方会逐步解释。</p>
           <div class="actions" id="actions">
             <button type="button" class="chip hit" data-act="H"><span>要牌</span><kbd>H</kbd></button>
             <button type="button" class="chip stand" data-act="S"><span>停牌</span><kbd>S</kbd></button>
@@ -530,8 +423,7 @@
         </section>
 
         <div class="footer-row">
-          <button type="button" id="next" disabled>先作答</button>
-          <label class="check hidden" id="auto-wrap"><input type="checkbox" id="auto-next">答对直接下一手</label>
+          <button type="button" id="next" disabled>打牌中</button>
           <div class="tools">
             <button type="button" id="open-chart">策略表</button>
             <button type="button" id="open-miss">错题 <b id="miss-count">0</b></button>
@@ -803,7 +695,6 @@ const SUITS = [
   { sym: "♣", red: false }
 ];
 const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-const STORE_KEY = "bj-power-trainer-v1";
 const PLAY_KEY = "bj-play-trainer-v1";
 const DEALERS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "A"];
 const SHOE_SIZE = 312;
@@ -814,48 +705,24 @@ const START_CHIPS = 1000;
 const els = {
   dealer: document.getElementById("dealer-cards"),
   dealerLabel: document.getElementById("dealer-label"),
-  player: document.getElementById("player-cards"),
   playerHands: document.getElementById("player-hands"),
   playerLabel: document.getElementById("player-label"),
   result: document.getElementById("result"),
-  kinds: document.getElementById("kinds"),
-  nums: document.getElementById("nums"),
-  picked: document.getElementById("picked-line"),
   rail: document.getElementById("rail"),
-  drillRail: document.getElementById("drill-rail"),
-  playStep: document.getElementById("play-step"),
   actions: document.getElementById("actions"),
   next: document.getElementById("next"),
-  filters: document.getElementById("filters"),
-  autoNext: document.getElementById("auto-next"),
-  autoWrap: document.getElementById("auto-wrap"),
   missCount: document.getElementById("miss-count"),
   chart: document.getElementById("chart-dialog"),
   chartBody: document.getElementById("chart-body"),
   miss: document.getElementById("miss-dialog"),
   missBody: document.getElementById("miss-body"),
-  modes: document.getElementById("modes"),
   stats: document.getElementById("stats"),
   bank: document.getElementById("bank")
 };
 
-let mode = "play";
 let shoe = [];
-let filter = "all";
-let phase = "answer";
-let current = null;
-let pick = { kind: null, value: null };
-let graded = null;
-let autoTimer = 0;
-let dealToken = 0;
-let stats = freshStats();
 let playStats = freshPlayStats();
 let play = null;
-
-// 刷题成绩的空状态
-function freshStats() {
-  return { seen: 0, power: 0, action: 0, both: 0, streak: 0, best: 0, misses: [], filter: "all", autoNext: false };
-}
 
 // 打牌成绩的空状态
 function freshPlayStats() {
@@ -867,18 +734,6 @@ function freshPlayStats() {
     doubles: { n: 0, ok: 0 }, splits: { n: 0, ok: 0 },
     misses: []
   };
-}
-
-// 读取刷题本地成绩
-function loadStats() {
-  try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (!raw) return freshStats();
-    const saved = JSON.parse(raw);
-    return Object.assign(freshStats(), saved, { misses: Array.isArray(saved.misses) ? saved.misses : [] });
-  } catch (err) {
-    return freshStats();
-  }
 }
 
 // 读取打牌本地成绩
@@ -898,17 +753,6 @@ function loadPlayStats() {
     });
   } catch (err) {
     return freshPlayStats();
-  }
-}
-
-// 保存刷题成绩
-function saveStats() {
-  try {
-    stats.filter = filter;
-    stats.autoNext = els.autoNext.checked;
-    localStorage.setItem(STORE_KEY, JSON.stringify(stats));
-  } catch (err) {
-    /* private mode or blocked storage */
   }
 }
 
@@ -947,35 +791,6 @@ function prepareShoe() {
 function takeCard() {
   if (!shoe.length) shoe = freshShoe();
   return shoe.pop();
-}
-
-// 生成闭区间数字
-function range(from, to) {
-  const values = [];
-  for (let n = from; n <= to; n += 1) values.push(n);
-  return values;
-}
-
-// 刷题时牌力是否选完整
-function powerReady() {
-  if (pick.kind === "bj") return true;
-  return !!pick.kind && pick.value != null;
-}
-
-// 当前所选牌力的内部键
-function powerKey() {
-  if (!powerReady()) return null;
-  if (pick.kind === "bj") return "bj";
-  return pick.kind + ":" + pick.value;
-}
-
-// 当前所选牌力的中文名
-function powerLabel() {
-  if (pick.kind === "bj") return "黑杰克";
-  if (!pick.kind || pick.value == null) return "";
-  if (pick.kind === "pair") return "对" + pick.value;
-  if (pick.kind === "soft") return "软" + pick.value;
-  return "硬" + pick.value;
 }
 
 // 转义插入页面的文本
@@ -1026,19 +841,8 @@ function bucketPct(bucket) {
   return pct(bucket.ok, bucket.n);
 }
 
-// 按当前模式刷新右侧统计
+// 刷新右侧统计
 function renderStats() {
-  if (mode === "drill") {
-    els.stats.innerHTML =
-      "<div><b>" + stats.seen + "</b><span>题数</span></div>" +
-      "<div><b>" + pct(stats.power, stats.seen) + "</b><span>牌力</span></div>" +
-      "<div><b>" + pct(stats.action, stats.seen) + "</b><span>动作</span></div>" +
-      "<div><b>" + pct(stats.both, stats.seen) + "</b><span>全对</span></div>" +
-      "<div><b>" + stats.streak + "</b><span>连对</span></div>" +
-      "<div><b>" + stats.best + "</b><span>最佳</span></div>";
-    els.missCount.textContent = String(stats.misses.length);
-    return;
-  }
   els.stats.innerHTML =
     "<div><b>" + playStats.hands + "</b><span>手数</span></div>" +
     "<div><b>" + playStats.wins + "</b><span>胜</span></div>" +
@@ -1058,104 +862,17 @@ function renderStats() {
   els.missCount.textContent = String(playStats.misses.length);
 }
 
-// 刷新刷题过滤按钮
-function renderFilters() {
-  for (const button of els.filters.querySelectorAll("button")) {
-    button.setAttribute("aria-pressed", button.dataset.filter === filter ? "true" : "false");
-  }
-}
-
-// 刷新刷题牌力选择
-function renderPower() {
-  for (const button of els.kinds.querySelectorAll("button")) {
-    button.setAttribute("aria-pressed", button.dataset.kind === pick.kind ? "true" : "false");
-  }
-  els.nums.replaceChildren();
-  if (!pick.kind) {
-    els.picked.textContent = "先选硬牌、软牌、对子或黑杰克。";
-  } else if (pick.kind === "bj") {
-    const note = document.createElement("p");
-    note.className = "num-note";
-    note.textContent = "黑杰克不用再选点数。";
-    els.nums.append(note);
-    els.picked.textContent = "已选牌力：黑杰克";
-  } else {
-    const values = pick.kind === "pair"
-      ? ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
-      : pick.kind === "soft" ? range(12, 21) : range(4, 21);
-    for (const value of values) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.value = String(value);
-      button.textContent = String(value);
-      button.setAttribute("aria-pressed", String(pick.value) === String(value) ? "true" : "false");
-      els.nums.append(button);
-    }
-    els.picked.textContent = powerReady() ? "已选牌力：" + powerLabel() : "再选点数。";
-  }
-  els.rail.classList.toggle("ready", powerReady() && phase === "answer");
-  els.rail.classList.toggle("locked", phase !== "answer");
-}
-
-// 刷新动作按钮的对错标记和可用性
+// 刷新动作按钮的可用性
 function renderActions() {
-  const hand = mode === "play" && play && play.phase === "act" ? play.hands[play.active] : null;
+  const hand = play && play.phase === "act" ? play.hands[play.active] : null;
   for (const button of els.actions.querySelectorAll("button")) {
-    button.classList.remove("correct-choice", "wrong-choice");
     button.disabled = false;
-    if (mode === "drill" && phase === "result" && graded) {
-      if (button.dataset.act === graded.decision.action) button.classList.add("correct-choice");
-      if (button.dataset.act === graded.yourAction && !graded.actionOk) button.classList.add("wrong-choice");
-    }
-    if (mode === "play") {
-      if (!hand) button.disabled = true;
-      else if (button.dataset.act === "D") button.disabled = !canDouble(hand);
-      else if (button.dataset.act === "P") button.disabled = !canSplit(hand);
-    }
+    if (!hand) button.disabled = true;
+    else if (button.dataset.act === "D") button.disabled = !canDouble(hand);
+    else if (button.dataset.act === "P") button.disabled = !canSplit(hand);
   }
-  if (mode === "play") {
-    els.rail.classList.toggle("ready", !!(hand));
-    els.rail.classList.toggle("locked", !hand);
-  }
-}
-
-// 起手两张牌的点数说明
-function countLine(hand, cards) {
-  const left = cards[0].rank + cards[0].suit;
-  const right = cards[1].rank + cards[1].suit;
-  if (hand.isBJ) return left + " + " + right + " = 黑杰克";
-  if (hand.isPair) return left + " + " + right + " = 对" + hand.pairRank + "（" + hand.total + " 点）";
-  if (hand.soft) return left + " + " + right + " = 软 " + hand.total + "（A 当 11）";
-  return left + " + " + right + " = 硬 " + hand.total;
-}
-
-// 刷题结果写在牌桌上
-function renderResult() {
-  if (mode !== "drill") return;
-  if (phase !== "result" || !graded) {
-    els.result.innerHTML = '<p class="placeholder">看清两张牌和庄家明牌。先报牌力，再选动作。</p>';
-    els.next.disabled = true;
-    els.next.textContent = "先作答";
-    return;
-  }
-  const both = graded.powerOk && graded.actionOk;
-  const stamp = both ? "正确" : graded.powerOk ? "动作" : graded.actionOk ? "牌力" : "不对";
-  const yourPower = graded.powerOk
-    ? '<em class="ok">认对了</em>'
-    : '<em class="bad">你报了 ' + esc(graded.yourPower || "未选完整") + "</em>";
-  const yourAction = graded.actionOk
-    ? '<em class="ok">选对了</em>'
-    : '<em class="bad">你选了 ' + esc(ACTION_TEXT[graded.yourAction]) + "</em>";
-  els.result.innerHTML =
-    '<div class="result-card">' +
-      '<div class="stamp ' + (both ? "ok" : "bad") + '">' + stamp + "</div>" +
-      "<div><span>牌力</span><strong>" + esc(current.hand.label) + "</strong>" + yourPower + "</div>" +
-      "<div><span>动作</span><strong>" + esc(ACTION_TEXT[graded.decision.action]) + "</strong>" + yourAction + "</div>" +
-    "</div>" +
-    '<p class="countline">' + esc(countLine(current.hand, current.player)) + "</p>" +
-    '<p class="reason">' + esc(graded.decision.reason) + "</p>";
-  els.next.disabled = false;
-  els.next.textContent = "下一手";
+  els.rail.classList.toggle("ready", !!(hand));
+  els.rail.classList.toggle("locked", !hand);
 }
 
 // 打牌复盘：每一步对错和原因
@@ -1169,90 +886,6 @@ function playReviewHtml() {
   }).join("");
   return '<p class="placeholder">' + esc(play.summary) + "</p>" +
     (steps || '<p class="muted">这手没有需要决策的步骤。</p>');
-}
-
-// 刷题发牌
-function deal() {
-  clearTimeout(autoTimer);
-  dealToken += 1;
-  phase = "answer";
-  graded = null;
-  pick = { kind: null, value: null };
-  prepareShoe();
-  let found = null;
-  for (let i = 0; i < 2000 && !found; i += 1) {
-    const player = [takeCard(), takeCard()];
-    const dealer = takeCard();
-    const hand = evalHand(player);
-    if (filter === "all" || filter === hand.kind) found = { player, dealer, hand };
-  }
-  if (!found) {
-    filter = "all";
-    shoe = freshShoe();
-    renderFilters();
-    deal();
-    return;
-  }
-  current = found;
-  els.dealerLabel.textContent = "庄家明牌";
-  els.playerLabel.textContent = "你的起手";
-  fillCards(els.dealer, [current.dealer], false);
-  els.dealer.append(holeCard());
-  els.playerHands.classList.add("hidden");
-  els.player.classList.remove("hidden");
-  fillCards(els.player, current.player, false);
-  renderPower();
-  renderActions();
-  renderResult();
-}
-
-// 刷题判题
-function grade(action) {
-  if (phase !== "answer") return;
-  if (!powerReady()) {
-    els.rail.classList.remove("need");
-    void els.rail.offsetWidth;
-    els.rail.classList.add("need");
-    els.picked.textContent = pick.kind && pick.kind !== "bj" && pick.value == null ? "再选点数。" : "先选牌力，再选动作。";
-    return;
-  }
-  const decision = decide(current.hand, current.dealer.rank);
-  const yourKey = powerKey();
-  const powerOk = yourKey === current.hand.key;
-  const actionOk = action === decision.action;
-  graded = { powerOk, actionOk, yourPower: powerLabel(), yourAction: action, decision };
-  phase = "result";
-  stats.seen += 1;
-  if (powerOk) stats.power += 1;
-  if (actionOk) stats.action += 1;
-  if (powerOk && actionOk) {
-    stats.both += 1;
-    stats.streak += 1;
-    if (stats.streak > stats.best) stats.best = stats.streak;
-  } else {
-    stats.streak = 0;
-    stats.misses.unshift({
-      player: current.player.map((card) => ({ rank: card.rank, suit: card.suit })),
-      dealer: { rank: current.dealer.rank, suit: current.dealer.suit },
-      yourPower: powerLabel(),
-      yourAction: ACTION_TEXT[action],
-      power: current.hand.label,
-      action: ACTION_TEXT[decision.action],
-      reason: decision.reason
-    });
-    stats.misses = stats.misses.slice(0, 30);
-  }
-  saveStats();
-  renderStats();
-  renderPower();
-  renderActions();
-  renderResult();
-  if (powerOk && actionOk && els.autoNext.checked) {
-    const token = dealToken;
-    autoTimer = setTimeout(() => {
-      if (token === dealToken && phase === "result") deal();
-    }, 520);
-  }
 }
 
 // 当前这手能不能加倍
@@ -1284,8 +917,6 @@ function legalDecision(hand) {
 function renderPlay() {
   els.dealerLabel.textContent = play.holeHidden ? "庄家" : "庄家 · " + evalHand(play.dealer).total + " 点";
   fillCards(els.dealer, play.dealer, play.holeHidden);
-  els.player.classList.add("hidden");
-  els.playerHands.classList.remove("hidden");
   els.playerLabel.textContent = "你";
   els.playerHands.replaceChildren();
   play.hands.forEach((hand, index) => {
@@ -1568,9 +1199,9 @@ function renderChart() {
     "<p class=\"note\">若换成庄家软 17 要牌：硬 11 对 A 改为加倍，软 18 对 2 改为加倍，软 19 对 6 改为加倍。</p>";
 }
 
-// 按当前模式列出
+// 列出打牌错题
 function renderMisses() {
-  const misses = mode === "drill" ? stats.misses : playStats.misses;
+  const misses = playStats.misses;
   if (!misses.length) {
     els.missBody.innerHTML = '<p class="empty">还没有错题。</p>';
     return;
@@ -1585,83 +1216,15 @@ function renderMisses() {
   }).join("");
 }
 
-// 切换打牌 / 刷题，并刷新对应界面
-function setMode(next) {
-  mode = next;
-  for (const button of els.modes.querySelectorAll("button")) {
-    button.setAttribute("aria-pressed", button.dataset.mode === mode ? "true" : "false");
-  }
-  const drill = mode === "drill";
-  els.filters.classList.toggle("hidden", !drill);
-  els.drillRail.classList.toggle("hidden", !drill);
-  els.playStep.classList.toggle("hidden", drill);
-  els.autoWrap.classList.toggle("hidden", !drill);
-  els.bank.classList.toggle("hidden", drill);
-  renderStats();
-  if (drill) {
-    if (!current) deal();
-    else {
-      els.dealerLabel.textContent = "庄家明牌";
-      els.playerLabel.textContent = "你的起手";
-      fillCards(els.dealer, [current.dealer], false);
-      els.dealer.append(holeCard());
-      els.playerHands.classList.add("hidden");
-      els.player.classList.remove("hidden");
-      fillCards(els.player, current.player, false);
-      renderPower();
-      renderActions();
-      renderResult();
-    }
-    return;
-  }
-  if (!play || play.phase === "review") startPlay();
-  else renderPlay();
-}
-
-els.kinds.addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-kind]");
-  if (!button || mode !== "drill" || phase !== "answer") return;
-  pick.kind = button.dataset.kind;
-  pick.value = null;
-  renderPower();
-});
-
-els.nums.addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-value]");
-  if (!button || mode !== "drill" || phase !== "answer") return;
-  pick.value = pick.kind === "pair" ? button.dataset.value : Number(button.dataset.value);
-  renderPower();
-});
-
 els.actions.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-act]");
   if (!button || button.disabled) return;
-  if (mode === "drill") grade(button.dataset.act);
-  else actPlay(button.dataset.act);
-});
-
-els.filters.addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-filter]");
-  if (!button || mode !== "drill") return;
-  if (button.dataset.filter === filter && phase === "answer") return;
-  filter = button.dataset.filter;
-  saveStats();
-  renderFilters();
-  deal();
-});
-
-els.modes.addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-mode]");
-  if (!button) return;
-  setMode(button.dataset.mode);
+  actPlay(button.dataset.act);
 });
 
 els.next.addEventListener("click", () => {
-  if (mode === "drill" && phase === "result") deal();
-  if (mode === "play" && play && play.phase === "review") startPlay();
+  if (play && play.phase === "review") startPlay();
 });
-
-els.autoNext.addEventListener("change", saveStats);
 
 document.getElementById("open-chart").addEventListener("click", () => {
   renderChart();
@@ -1733,10 +1296,8 @@ document.getElementById("open-miss").addEventListener("click", () => {
 });
 document.getElementById("close-miss").addEventListener("click", () => els.miss.close());
 document.getElementById("clear-miss").addEventListener("click", () => {
-  if (mode === "drill") stats.misses = [];
-  else playStats.misses = [];
-  if (mode === "drill") saveStats();
-  else savePlayStats();
+  playStats.misses = [];
+  savePlayStats();
   renderStats();
   renderMisses();
 });
@@ -1745,20 +1306,11 @@ els.miss.addEventListener("click", (event) => {
 });
 
 document.getElementById("reset").addEventListener("click", () => {
-  if (!confirm(mode === "drill" ? "清空刷题成绩和错题？" : "清空打牌统计，并把筹码恢复到 1000？")) return;
-  if (mode === "drill") {
-    const keepFilter = filter;
-    const keepAuto = els.autoNext.checked;
-    stats = freshStats();
-    filter = keepFilter;
-    els.autoNext.checked = keepAuto;
-    saveStats();
-  } else {
-    playStats = freshPlayStats();
-    savePlayStats();
-    play = null;
-    startPlay();
-  }
+  if (!confirm("清空打牌统计，并把筹码恢复到 1000？")) return;
+  playStats = freshPlayStats();
+  savePlayStats();
+  play = null;
+  startPlay();
   renderStats();
 });
 
@@ -1769,36 +1321,20 @@ window.addEventListener("keydown", (event) => {
   if (event.key === " " || event.key === "Enter") {
     if (event.target && event.target.tagName === "BUTTON") return;
     if (event.key === " ") event.preventDefault();
-    if (mode === "drill" && phase === "result") deal();
-    if (mode === "play" && play && play.phase === "review") startPlay();
+    if (play && play.phase === "review") startPlay();
     return;
   }
   const key = event.key.toLowerCase();
-  if (mode === "drill") {
-    if (phase !== "answer") return;
-    if (key === "q") { pick.kind = "hard"; pick.value = null; renderPower(); }
-    else if (key === "w") { pick.kind = "soft"; pick.value = null; renderPower(); }
-    else if (key === "e") { pick.kind = "pair"; pick.value = null; renderPower(); }
-    else if (key === "r") { pick.kind = "bj"; pick.value = null; renderPower(); }
-    else if (key === "h") grade("H");
-    else if (key === "s") grade("S");
-    else if (key === "d") grade("D");
-    else if (key === "p") grade("P");
-    return;
-  }
   if (key === "h") actPlay("H");
   else if (key === "s") actPlay("S");
   else if (key === "d") actPlay("D");
   else if (key === "p") actPlay("P");
 });
 
-stats = loadStats();
 playStats = loadPlayStats();
-filter = ["all", "hard", "soft", "pair", "bj"].includes(stats.filter) ? stats.filter : "all";
-els.autoNext.checked = !!stats.autoNext;
 shoe = freshShoe();
-renderFilters();
-setMode("play");
+renderStats();
+startPlay();
 </script>
 </body>
 </html>
